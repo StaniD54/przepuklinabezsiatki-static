@@ -31,6 +31,8 @@ Get-ChildItem $EXPORT -Recurse -File -Include *.html,*.xml,*.js,*.css,*.json,*.t
     $t = [IO.File]::ReadAllText($_.FullName, $utf8)
     $n = [regex]::Replace($t, 'https?:(\\?/)(\\?/)(?:bezsiatki626|siatka20062026)\.test', 'https:$1$2przepuklinabezsiatki.pl')
     $n = [regex]::Replace($n, '(<link rel="canonical" href="|<meta property="og:url" content=")/', '$1https://przepuklinabezsiatki.pl/')
+    # 2026-11-30: statyczna strona nie ma feedow RSS - usuwamy linki <link rel="alternate" ... rss+xml> z <head>
+    $n = [regex]::Replace($n, '<link rel="alternate" type="application/rss\+xml"[^>]*>\s*', '')
     if ($n -ne $t) { [IO.File]::WriteAllText($_.FullName, $n, $utf8); $fixed++ }
 }
 Write-Host "  Poprawiono plikow: $fixed" -ForegroundColor Green
